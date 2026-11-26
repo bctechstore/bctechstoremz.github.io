@@ -67,10 +67,10 @@ var GROUPS = [
     { nome: "Números para WhatsApp", icone: "📱", imagem: "", logo: "whatsapp", preco: "A partir de 150 MT", estoque: "", resumo: "Moçambique 150 MT · Portugal 299 MT", descricao: "Moçambique: 150 MT\nPortugal: 299 MT" },
   ]],
   ["Criação de conteúdo com IA", [
-    { nome: "ElevenLabs — 131K créditos", icone: "🎙️", imagem: "", logo: "elevenlabs", preco: "279 MT", estoque: 1114, descricao: "Créditos para voz por IA.\nVia Vibi.Pro, ferramenta de criação de voz com IA parceira da ElevenLabs e da MiniMax." },
+    { nome: "ElevenLabs — 131K créditos", icone: "🎙️", imagem: "", logo: "elevenlabs", preco: "280 MT", estoque: 1114, descricao: "Créditos para voz por IA.\nVia Vibi.Pro, ferramenta de criação de voz com IA parceira da ElevenLabs e da MiniMax." },
     { nome: "Flow Veo 3", icone: "🎥", imagem: "", logo: "flow", preco: "", estoque: 0, descricao: "Indisponível de momento. Preço em actualização." },
     { nome: "Kling", icone: "✨", imagem: "", logo: "kling", preco: "Por negociação", estoque: "", descricao: "Gerador de vídeo por IA." },
-    { nome: "HeyGen Pro — 1000 créditos", icone: "🧑‍💼", imagem: "", logo: "heygen", preco: "2778 MT", estoque: 2, garantia: "2 dias", entrega: "Pedido: 1 a 2 horas.", descricao: "Vídeos com avatares de IA.\nConta pré-configurada.\nProduto in-app iOS; a maioria dos clientes usa os 30 dias completos." },
+    { nome: "HeyGen Pro — 1000 créditos", icone: "🧑‍💼", imagem: "", logo: "heygen", preco: "2770 MT", estoque: 2, garantia: "2 dias", entrega: "Pedido: 1 a 2 horas.", descricao: "Vídeos com avatares de IA.\nConta pré-configurada.\nProduto in-app iOS; a maioria dos clientes usa os 30 dias completos." },
     { nome: "OpenArt", icone: "🖼️", imagem: "", logo: "openart", preco: "Por negociação", estoque: "", descricao: "Criação de imagens por IA." },
   ]],
   ["Estudo e trabalho", [
