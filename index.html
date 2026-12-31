@@ -560,6 +560,7 @@ html[data-theme=dark] .inst{background:#12231b}
 
 .flash.fimg,.bnr .flash.fimg{padding:0;aspect-ratio:3/1;background:#0B2A1E}.flash.fimg>img{width:100%;height:100%;object-fit:cover;display:block}.flash.fimg .ft2{position:absolute;right:10px;bottom:8px;background:rgba(0,0,0,.6);color:#fff;padding:3px 9px;border-radius:99px;font-weight:700}
 .phbox.fl.has img{aspect-ratio:3/1;max-height:none;height:auto}
+.phbox.st.has{background:#0E1A16;padding:8px 0}.phbox.st.has img{width:auto;height:260px;max-height:none;aspect-ratio:9/16;object-fit:cover;border-radius:10px}
 </style></head><body>
 <div id="app"><div id="bg" class="bg"></div><div id="top"></div><div id="main"><div class="skl"><i style="height:120px"></i><i style="height:84px"></i><i style="height:84px"></i><i style="height:84px"></i></div></div></div>
 <div id="nav" class="nav glass"></div><div id="story"></div><div id="modal"></div><div id="toast"></div>
@@ -1295,7 +1296,7 @@ function adminTab(){
  if(AD==='mkt')return mktAdm();
  if(AD==='prod'&&NP)return npAdm();
  if(AD==='prod')return `<div class="btn bl" onclick="G.npOpen()">+ Novo produto</div><div style="height:10px"></div>`+S.products.map((p,i)=>`<div class="card glass row"><div class="ic ${p.img?'lgi':''}" style="width:38px;height:38px;font-size:18px">${pImg(p)}</div><div class="g"><h3 style="font-size:13px">${esc(p.n)}</h3><p>${p.cat} · ${p.on?'Disponível':'Indisponível'}</p></div>${SB.on?`<span class="btn sm gh lkb" onclick="G.pedit(${i})">Editar</span>`:''}<span class="btn sm gh lkb" onclick="G.lkOpen(${i})">${UI('link',14)} Link</span><div class="tg ${p.on?'on':''}" onclick="G.ptog(${i})"></div></div>`).join('');
- if(AD==='story')return `<div class="mut" style="margin-bottom:8px">Os stories aparecem no topo da Store e do Início. Liga, desliga ou cria um novo.</div>`+S.stories.map((s,i)=>`<div class="card glass row"><div class="ic" style="width:38px;height:38px;font-size:17px;background:radial-gradient(circle at 32% 28%,${s.c.split(',')[0]},${s.c.split(',')[1]} 75%)">${s.e}</div><div class="g"><h3 style="font-size:13px">${esc(s.t)}</h3><p>${s.sl.length} imagem(ns) · ${s.pid?'abre um produto':'abre a Store'}</p></div><div class="tg ${s.on?'on':''}" onclick="G.stog(${i})"></div></div>`).join('')+snForm();
+ if(AD==='story')return `<div class="mut" style="margin-bottom:8px">Os stories aparecem no topo da Store e do Início. Liga, desliga ou cria um novo. Foto de cada story: 1080 × 1920 px (em pé).</div>`+S.stories.map((s,i)=>`<div class="card glass row"><div class="ic" style="width:38px;height:38px;font-size:17px;background:radial-gradient(circle at 32% 28%,${s.c.split(',')[0]},${s.c.split(',')[1]} 75%)">${s.e}</div><div class="g"><h3 style="font-size:13px">${esc(s.t)}</h3><p>${s.sl.length} imagem(ns) · ${s.pid?'abre um produto':'abre a Store'}</p></div><div class="tg ${s.on?'on':''}" onclick="G.stog(${i})"></div></div>`).join('')+snForm();
  if(AD==='dir')return dirAdm();
  if(AD==='ger')return GM!=null?modAdm():genAdm();
  if(AD==='tax')return `<div class="mut" style="margin-bottom:8px">Os preços do site são em Metical (MZN). Aqui defines quantos MZN vale cada moeda. A taxa vale no momento da compra. Valores de exemplo.</div>`+[['USD','1 USD'],['USDT','1 USDT'],['AOA','1 Kwanza (AOA)']].map(k=>`<div class="lab">${k[1].toUpperCase()} VALE (EM MZN)</div><input class="inp" inputmode="decimal" value="${esc(S.rates[k[0]])}" oninput="G.rset('${k[0]}',this.value)">`).join('')+`<div class="card glass" style="margin-top:10px"><small class="mut">EXEMPLO</small><h3 style="font-size:13px">100 MZN = ${money(100/rate('USDT'),'USDT')} = ${money(100/rate('AOA'),'AOA')}</h3></div>`;
@@ -1526,19 +1527,21 @@ G.snext=function(){if(!SV)return;if(SV.i<SV.s.sl.length-1){SV.i++;showStory()}el
 G.sprev=function(){if(!SV)return;if(SV.i>0)SV.i--;showStory()};
 G.sx=function(){if(SV)clearTimeout(SV.h);SV=null;$('story').className='';$('story').innerHTML='';render()};
 G.scta=function(){const p=SV.s.pid,l=SV.s.link;G.sx();if(p)go('produto:'+p);else if(l)toast('Na versão final, abre o link.');else tab('store')};
-G.stog=function(i){S.stories[i].on=S.stories[i].on?0:1;render()};
+G.stog=function(i){S.stories[i].on=S.stories[i].on?0:1;const on=S.stories[i].on;render();if(SB.on&&S.admin)syncMsg(on?'Guardado. Story ligado.':'Guardado. Story desligado.')};
 G.snv=function(k,v,r){if(!SN)SN=snNew();SN[k]=v;if(r)render()};
 G.snsl=function(i,k,v){SN.sl[i][k]=v};
 G.snAdd=function(){SN.sl.push({img:'',h:'',p:''});render()};
 G.snDel=function(i){SN.sl.splice(i,1);render()};
-G.snPic=function(el,i){const f=el.files&&el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{SN.sl[i].img=r.result;render()};r.readAsDataURL(f)};
-G.sadd=function(){const q=SN||snNew(),t=(q.n||'').trim();if(!t){toast('Escreve o nome do círculo.');return}
+G.snPic=function(el,i){const f=el.files&&el.files[0];el.value='';if(!f)return;fitImg(f,1080,1920,d=>{if(!d){toast('Não consegui abrir essa foto. Tenta outra.');return}SN.sl[i].img=d;render()})};
+G.sadd=async function(){const q=SN||snNew(),t=(q.n||'').trim();if(!t){toast('Escreve o nome do círculo.');return}
  if(!q.sl.some(x=>x.img||(x.h||'').trim()||(x.p||'').trim())){toast('Põe pelo menos uma imagem ou um texto.');return}
  if(q.to==='prod'&&!q.pid){toast('Escolhe o produto.');return}
  if(q.to==='link'&&!/^https?:\/\//.test((q.link||'').trim())){toast('Escreve o link completo, com https://');return}
- const first=q.sl.find(x=>x.img);
- S.stories.push({id:'s'+Date.now(),t,e:t[0].toUpperCase(),c:SCOL[q.col][1],cimg:first?first.img:'',on:1,pid:q.to==='prod'?q.pid:null,link:q.to==='link'?q.link.trim():'',btn:(q.btn||'').trim(),until:q.until||'',sl:q.sl.filter(x=>x.img||(x.h||'').trim()||(x.p||'').trim()).map(x=>({k:'NOVIDADE',h:(x.h||'').trim(),p:(x.p||'').trim(),img:x.img}))});
- SN=null;toast('Story criado. Já aparece na Store e no Início.');render()};
+ const lst=q.sl.filter(x=>x.img||(x.h||'').trim()||(x.p||'').trim());
+ if(SB.on&&S.admin){if(SNB)return;SNB=1;toast('A enviar as fotos…');try{for(const x of lst){if(x.img&&x.img.startsWith('data:')){const u=await sbUpload('stories',x.img);if(!u){toast('Não foi possível enviar uma foto. Entra outra vez no admin e tenta de novo.');return}x.up=u}}}finally{SNB=0}}
+ const first=lst.find(x=>x.img);
+ S.stories.push({id:'s'+Date.now(),t,e:t[0].toUpperCase(),c:SCOL[q.col][1],cimg:first?(first.up||first.img):'',on:1,pid:q.to==='prod'?q.pid:null,link:q.to==='link'?q.link.trim():'',btn:(q.btn||'').trim(),until:q.until||'',sl:lst.map(x=>({k:'NOVIDADE',h:(x.h||'').trim(),p:(x.p||'').trim(),img:x.up||x.img}))});
+ SN=null;render();if(SB.on&&S.admin)syncMsg('Guardado. O story já aparece no Início e na Store.');else toast('Story criado. Já aparece na Store e no Início.')};
 function authKeep(){const g=id=>$(id);if(g('a_e')){AUV.e=g('a_e').value;AUV.p=(g('a_p')||{}).value||'';AUV.n=(g('a_n')||{}).value||'';AUV.c=!!(g('a_c')||{}).checked;AUV.k=(g('a_k')||{}).value||'';AUV.l=!!(g('a_l')||{}).checked;AUV.m=!!(g('a_m')||{}).checked;AUV.v=(g('a_v')||{}).value||''}}
 function keep(){const g=id=>($(id)||{}).value;if(g('f_a')!==undefined)F.amount=g('f_a');if(g('f_n')!==undefined)F.nome=g('f_n');if(g('f_c')!==undefined)F.contato=g('f_c')}
 const dISO=d=>new Date(d).toISOString().slice(0,10);
@@ -1547,13 +1550,13 @@ const cpOff=c=>c.t==='pct'?c.v+'%':c.v+' MZN';
 const cpExp=c=>c.until<dISO(Date.now());
 function cpCheck(code){if(!code)return{ok:false,m:'Escreve o código do cupão.'};const c=cps().find(x=>x.c===code);
  if(!c||!c.on)return{ok:false,m:'Este cupão não existe.'};if(cpExp(c))return{ok:false,m:'Este cupão expirou.'};if(c.used>=c.max)return{ok:false,m:'Este cupão já não tem usos disponíveis.'};if(S.cpUsed.includes(code))return{ok:false,m:'Já usaste este cupão.'};return{ok:true,c,m:'Cupão aplicado: desconto de '+cpOff(c)+'.'}}
-let CPT='pct',SH={u:'',t:''},NP=null,SN=null,PF='Todos',PQ='',CQ='',ADJ=1,DNC='Texto',DNT='Grátis',GN=null,GM=null,MP=0;
+let CPT='pct',SH={u:'',t:''},NP=null,SN=null,SNB=0,PF='Todos',PQ='',CQ='',ADJ=1,DNC='Texto',DNT='Grátis',GN=null,GM=null,MP=0;
 const SCOL=[['Verde','#BFF5DD,#0A7A4B'],['Laranja','#FFD9A0,#D9822B'],['Vermelho','#FFC2CB,#C4344B'],['Azul','#BFE6F5,#1F7FB8'],['Escuro','#5A6B66,#0E1A16']];
 const snNew=()=>({n:'',col:0,to:'store',pid:'',link:'',btn:'',until:'',sl:[{img:'',h:'',p:''}]});
 function snForm(){if(!SN)SN=snNew();const q=SN;
  return `<div class="lab">NOVO STORY</div><div class="lab">NOME DO CÍRCULO</div><input class="inp" placeholder="Ex.: Promoção" value="${esc(q.n)}" oninput="G.snv('n',this.value)">
 <div class="lab">COR DO CÍRCULO (SE NÃO TIVER IMAGEM)</div><div class="chips" style="flex-wrap:wrap">${SCOL.map((c,i)=>`<div class="ch ${q.col===i?'on':''}" onclick="G.snv('col',${i},1)">${c[0]}</div>`).join('')}</div>
-${q.sl.map((x,i)=>`<div class="card glass" style="margin-top:10px"><b style="font-size:13px">Imagem ${i+1}</b><input id="sn_f${i}" type="file" accept="image/*" style="display:none" onchange="G.snPic(this,${i})"><div class="phbox ${x.img?'has':''}" style="margin-top:8px" onclick="document.getElementById('sn_f${i}').click()">${x.img?`<img src="${x.img}" alt="">`:'<b>+ Escolher imagem</b><small>Fica em tamanho grande, como no Instagram</small>'}</div><div class="lab">TÍTULO (OPCIONAL)</div><input class="inp" placeholder="Ex.: 20% de desconto" value="${esc(x.h)}" oninput="G.snsl(${i},'h',this.value)"><div class="lab">TEXTO CURTO (OPCIONAL)</div><textarea class="inp" placeholder="Ex.: Só até domingo" oninput="G.snsl(${i},'p',this.value)">${esc(x.p)}</textarea>${q.sl.length>1?`<div class="btn sm gh" onclick="G.snDel(${i})">Tirar esta imagem</div>`:''}</div>`).join('')}
+${q.sl.map((x,i)=>`<div class="card glass" style="margin-top:10px"><b style="font-size:13px">Imagem ${i+1}</b><div class="mut" style="margin:2px 0 0">Tamanho certo: <b>1080 × 1920 px</b> (foto em pé, 9 para 16). Se for de outro tamanho, o site corta o meio para encaixar.</div><input id="sn_f${i}" type="file" accept="image/*" style="display:none" onchange="G.snPic(this,${i})"><div class="phbox st ${x.img?'has':''}" style="margin-top:8px" onclick="document.getElementById('sn_f${i}').click()">${x.img?`<img src="${x.img}" alt="">`:'<b>+ Escolher imagem</b><small>1080 × 1920 px · toca para escolher da galeria</small>'}</div><div class="lab">TÍTULO (OPCIONAL)</div><input class="inp" placeholder="Ex.: 20% de desconto" value="${esc(x.h)}" oninput="G.snsl(${i},'h',this.value)"><div class="lab">TEXTO CURTO (OPCIONAL)</div><textarea class="inp" placeholder="Ex.: Só até domingo" oninput="G.snsl(${i},'p',this.value)">${esc(x.p)}</textarea>${q.sl.length>1?`<div class="btn sm gh" onclick="G.snDel(${i})">Tirar esta imagem</div>`:''}</div>`).join('')}
 <div class="btn sm gh" style="margin-top:8px" onclick="G.snAdd()">+ Adicionar outra imagem</div>
 <div class="lab">AO TOCAR NO BOTÃO ABRE</div><div class="chips">${[['store','A Store'],['prod','Um produto'],['link','Um link']].map(c=>`<div class="ch ${q.to===c[0]?'on':''}" onclick="G.snv('to','${c[0]}',1)">${c[1]}</div>`).join('')}</div>
 ${q.to==='prod'?`<select class="inp" onchange="G.snv('pid',this.value)"><option value="">Escolhe o produto</option>${S.products.map(p=>`<option value="${p.id}" ${q.pid===p.id?'selected':''}>${esc(p.n)}</option>`).join('')}</select>`:''}${q.to==='link'?`<input class="inp" placeholder="https://…" value="${esc(q.link)}" oninput="G.snv('link',this.value)">`:''}
@@ -1713,7 +1716,7 @@ const fromDB=r=>{const o={id:r.id,cat:r.categoria,n:r.nome,e:r.emoji||'',d:r.des
  o._x=(r.extra&&typeof r.extra==='object')?r.extra:{};if(o.logo&&!o.img&&LOGOS[o.logo])o.img=LOGOS[o.logo];
  return o};
 let SYN=null,synT=null;
-const synSnap=()=>({taxas:{USD:S.rates.USD,USDT:S.rates.USDT,AOA:S.rates.AOA},contactos:S.contacts,oferta_relampago:{ativa:!!S.flash.on,titulo:S.flash.t||'',texto:S.flash.x||'',fim:S.flash.end||null,produto_id:S.flash.pid||null,foto:S.flash.img||''},categorias:{off:Object.keys(S.cats||{}).filter(k=>S.cats[k]===false),msg:S.catMsg||{}},manutencao:{ativa:!!mnt().on,titulo:mnt().t||'',mensagem:mnt().m||'',volta:mnt().back||''}});
+const synSnap=()=>({taxas:{USD:S.rates.USD,USDT:S.rates.USDT,AOA:S.rates.AOA},contactos:S.contacts,oferta_relampago:{ativa:!!S.flash.on,titulo:S.flash.t||'',texto:S.flash.x||'',fim:S.flash.end||null,produto_id:S.flash.pid||null,foto:S.flash.img||''},categorias:{off:Object.keys(S.cats||{}).filter(k=>S.cats[k]===false),msg:S.catMsg||{}},manutencao:{ativa:!!mnt().on,titulo:mnt().t||'',mensagem:mnt().m||'',volta:mnt().back||''},stories:{lista:(S.stories||[]).map(s=>({id:s.id,t:s.t,c:s.c,cimg:s.cimg||'',on:s.on?1:0,pid:s.pid||null,link:s.link||'',btn:s.btn||'',until:s.until||'',sl:(s.sl||[]).map(x=>({k:x.k||'NOVIDADE',h:x.h||'',p:x.p||'',img:x.img||''}))}))}});
 function dbSyncSoon(){if(!SB.on||!S.admin||SYN===null)return;clearTimeout(synT);synT=setTimeout(dbSync,700)}
 async function dbSync(){let allOk=true;const now=synSnap();for(const k of Object.keys(now)){const j=JSON.stringify(now[k]);if(SYN[k]===j)continue;
  const r=await sbReq('POST','definicoes?on_conflict=chave',{chave:k,valor:now[k]},'resolution=merge-duplicates,return=minimal');
@@ -1723,28 +1726,29 @@ async function dbSync(){let allOk=true;const now=synSnap();for(const k of Object
   if(r.ok&&Array.isArray(r.j)&&r.j.length===1)MSN[m.id]=j;else{allOk=false;toast('Não foi possível guardar o método de pagamento. Entra outra vez no admin.')}}
  return allOk}
 async function syncMsg(okMsg){if(SYN===null){toast('Ainda a ligar à base de dados. Espera 2 segundos e tenta outra vez.');return}clearTimeout(synT);try{if(await dbSync())toast(okMsg)}catch(e){toast('Sem ligação à internet. Não ficou guardado.')}}
-const BUILD='20261231185837';let VERCHK=0;
+const BUILD='20261231190828';let VERCHK=0;
 async function chkVer(){if(!SB.on||BUILD==='__BUILD__'||Date.now()-VERCHK<20000)return;VERCHK=Date.now();
  try{const r=await fetch('/versao.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
   if(j&&j.v&&j.v!==BUILD){if(typing()||document.getElementById('modal').className)return;let k='bctd_rl';if(sessionStorage.getItem(k)===j.v)return;sessionStorage.setItem(k,j.v);location.reload()}}catch(e){}}
 const CFG0=()=>({on:false,t:'Estamos a melhorar o site',m:'Voltamos já. Se precisas de ajuda agora, fala connosco.',back:''});
-function applyCfg(df){const a=(df||[]).find(d=>d.chave==='categorias'),m=(df||[]).find(d=>d.chave==='manutencao');
+function applyCfg(df){const a=(df||[]).find(d=>d.chave==='categorias'),m=(df||[]).find(d=>d.chave==='manutencao'),sg=(df||[]).find(d=>d.chave==='stories');
+ S.stories=sg&&Array.isArray((sg.valor||{}).lista)?sg.valor.lista.map(s=>Object.assign({},s,{e:String(s.t||'?')[0].toUpperCase()})):[];
  if(a){const v=a.valor||{},c={};(v.off||[]).forEach(k=>c[k]=false);S.cats=c;S.catMsg=v.msg||{}}else{S.cats={};S.catMsg={}}
  if(m){const v=m.valor||{};S.mn={on:!!v.ativa,t:v.titulo||CFG0().t,m:v.mensagem||CFG0().m,back:v.volta||''}}else S.mn=CFG0()}
-async function loadCfg(){if(!SB.on||S.admin)return;try{const df=await sbGet('definicoes?select=chave,valor&chave=in.(categorias,manutencao)');if(!Array.isArray(df))return;const b=JSON.stringify([S.cats,S.catMsg,S.mn]);applyCfg(df);if(JSON.stringify([S.cats,S.catMsg,S.mn])!==b){save();if(!typing())render()}}catch(e){}}
+async function loadCfg(){if(!SB.on||S.admin)return;try{const df=await sbGet('definicoes?select=chave,valor&chave=in.(categorias,manutencao,stories)');if(!Array.isArray(df))return;const b=JSON.stringify([S.cats,S.catMsg,S.mn,S.stories]);applyCfg(df);if(JSON.stringify([S.cats,S.catMsg,S.mn,S.stories])!==b){save();if(!typing())render()}}catch(e){}}
 async function dbLoad(){
  if(!SB.on)return;
  try{
   const [pr,df,me]=await Promise.all([sbGet('produtos?select=*&order=ordem'),sbGet('definicoes?select=chave,valor'),sbGet('metodos_pagamento?select=*&order=ordem').catch(()=>null)]);
   if(Array.isArray(me)&&me.length)S.methods=me.map(fromMeth);
-  const before=JSON.stringify([S.products,S.rates,S.contacts,S.flash,S.cats,S.catMsg,S.mn]);applyCfg(df);
+  const before=JSON.stringify([S.products,S.rates,S.contacts,S.flash,S.cats,S.catMsg,S.mn,S.stories]);applyCfg(df);
   if(Array.isArray(pr)&&pr.length)S.products=pr.map(fromDB);
   (df||[]).forEach(d=>{const v=d.valor||{};
    if(d.chave==='taxas'){['USD','USDT','AOA'].forEach(k=>{if(v[k]>0)S.rates[k]=+v[k]})}
    else if(d.chave==='contactos'){Object.keys(v).forEach(k=>{if(typeof v[k]==='string')S.contacts[k]=v[k]})}
    else if(d.chave==='oferta_relampago'){S.flash={on:!!v.ativa,ex:false,t:v.titulo||'',x:v.texto||'',end:v.fim||'',pid:v.produto_id||'',img:v.foto||'',e:(S.flash&&S.flash.e)||'🎁'}}});
   SYN={};const sn=synSnap();Object.keys(sn).forEach(k=>SYN[k]=JSON.stringify(sn[k]));MSN={};S.methods.forEach(x=>MSN[x.id]=JSON.stringify([x.on,x.reg,x.data]));syncOrders();
-  if(JSON.stringify([S.products,S.rates,S.contacts,S.flash,S.cats,S.catMsg,S.mn])!==before){save();render()}
+  if(JSON.stringify([S.products,S.rates,S.contacts,S.flash,S.cats,S.catMsg,S.mn,S.stories])!==before){save();render()}
  }catch(e){console.warn('Base de dados indisponível; a usar os dados guardados no site.')}
 }
 /* --- admin a sério --- */
