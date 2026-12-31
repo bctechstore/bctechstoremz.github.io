@@ -878,7 +878,7 @@ ${SB.on?'':`${card()}<div class="acts"><span class="btn" onclick="G.saldo()">+ C
 ${SB.on?'':`<div class="card" style="background:linear-gradient(135deg,rgba(10,122,75,.92),rgba(61,220,151,.8));color:#fff;border:1.5px solid rgba(255,255,255,.6)"><div class="row"><b style="font-size:13.5px">${UI('star',14)} Premium</b><span class="tag" style="margin-left:auto;background:rgba(255,255,255,.25)">${pm?'ATIVO':'INATIVO'}</span></div><div style="font-size:11px;margin:5px 0 8px;opacity:.95">${pm?'Válido até '+pm:'Ativa o Premium para teres vantagens nas ferramentas.'}</div>${pm?'':'<span class="btn sm gh" onclick="G.pay(\'premium\')">Ativar Premium</span>'}</div>`}
 <div class="card glass" style="padding:2px 0"><div class="mi" onclick="G.go('pedidos')"><div class="e">${UI('receipt',18)}</div><div>Os meus pedidos<small>Estado e recibos</small></div>${o?`<span class="nb">${o}</span>`:'<span class="ar">›</span>'}</div>${SB.on?'':`<div class="mi" onclick="G.go('downloads')"><div class="e">${UI('dl',18)}</div><div>Os meus downloads<small>Apps e ebooks comprados</small></div><span class="ar">›</span></div><div class="mi" onclick="G.toast('Os CVs e trabalhos guardados aparecem aqui quando os geradores abrirem.')"><div class="e">${UI('doc',18)}</div><div>CVs e trabalhos guardados<small>Descarrega quando quiseres</small></div><span class="ar">›</span></div>`}<div class="mi" onclick="G.go('blog')"><div class="e">${UI('edit',18)}</div><div>Blog<small>Dicas e novidades de tecnologia</small></div><span class="ar">›</span></div><div class="mi" onclick="G.go('definicoes')"><div class="e">${UI('gear',18)}</div><div>Definições<small>Perfil, aparência, avisos</small></div><span class="ar">›</span></div><div class="mi" onclick="G.go('ajuda')"><div class="e">${UI('chat',18)}</div><div>Redes sociais e contactos<small>Perguntas, regras e documentos</small></div><span class="ar">›</span></div></div>
 <div class="card glass" style="padding:2px 0"><div class="mi" onclick="G.share('s')"><div class="e" style="color:var(--gr)"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></div><div>Partilhar o site<small>Envia o link a amigos</small></div><span class="ar">›</span></div></div>
-${SB.on?'':`<div class="card glass" style="padding:2px 0;border-color:var(--gr)"><div class="mi" onclick="G.admin()"><div class="e">${UI('tools',18)}</div><div>${S.admin?'Painel de admin'+(SB.on?'':' (demo)'):'Entrar como admin'+(SB.on?'':' (demo)')}<small>${SB.on?'Só para o dono do site':'Só para tu analisares a demo'}</small></div><span class="ar">›</span></div></div>`}`},
+${SB.on&&!S.admin?'':`<div class="card glass" style="padding:2px 0;border-color:var(--gr)"><div class="mi" onclick="G.admin()"><div class="e">${UI('tools',18)}</div><div>${S.admin?'Painel de admin'+(SB.on?'':' (demo)'):'Entrar como admin'+(SB.on?'':' (demo)')}<small>${SB.on?'Só para o dono do site':'Só para tu analisares a demo'}</small></div><span class="ar">›</span></div></div>`}`},
 favoritos(){if(!S.user)return needLogin('os teus favoritos');const l=favL().map(id=>S.products.find(p=>p.id===id));
  return `<div class="bk" onclick="G.back()">‹ Voltar</div><h2>Os meus favoritos</h2><div class="sub">Produtos que guardaste</div>`+(l.length?l.map(p=>`<div class="card glass row" style="cursor:pointer" onclick="G.go('produto:${p.id}')"><div class="ic ${p.img?'lgi':''}" style="width:46px;height:46px">${pImg(p)}</div><div class="g"><h3 style="font-size:13.5px">${esc(p.n)}</h3><p>${esc(pPrice(p,0))}${p.on===false?' · Indisponível':''}</p></div><span class="fvx" onclick="event.stopPropagation();G.fav('${p.id}')" aria-label="Tirar dos favoritos">${UI('heart',20)}</span></div>`).join(''):'<div class="card glass"><h3>Ainda não tens favoritos</h3><p>Toca no coração, na página de um produto, para o guardares aqui.</p><div class="btn sm" style="margin-top:8px" onclick="G.tab(\'store\')">Ver a Store</div></div>')},
 hist(){return histPage()},
@@ -1061,7 +1061,7 @@ ${AUP==='OT'?`<div class="lab">MOEDA DA TUA CARTEIRA</div><div class="chips">${[
 <label style="display:flex;gap:8px;font-size:11px;margin:4px 0 10px;align-items:flex-start"><input id="a_c" type="checkbox" style="margin-top:2px" ${AUV.c?'checked':''}><span>Tenho 16 anos ou mais e aceito os <b style="color:var(--gr)" onclick="G.go('legal:termos')">Termos de Uso</b> e a <b style="color:var(--gr)" onclick="G.go('legal:privacidade')">Política de Privacidade</b>.</span></label>
 <label style="display:flex;gap:8px;font-size:11px;margin:0 0 10px;align-items:flex-start"><input id="a_m" type="checkbox" style="margin-top:2px" ${AUV.m?'checked':''}><span>Quero receber novidades e ofertas da BC TECH DICAS no meu e-mail. (Opcional)</span></label>`
 :`<div style="display:flex;justify-content:space-between;align-items:center;margin:2px 4px 10px;font-size:11.5px"><label style="display:flex;gap:7px;align-items:center;font-weight:600"><input id="a_l" type="checkbox" ${AUV.l?'checked':''}>Lembrar-me</label>${SB.on?'':'<b style="color:var(--gr);cursor:pointer" onclick="G.forgot()">Esqueci a senha</b>'}</div>`}
-<div class="btn bl" onclick="G.auth()">${up?'Criar conta':'Entrar'}</div><div class="mut" style="margin-top:8px;text-align:center">${SB.on?'Por agora a conta fica guardada só neste telemóvel. Para comprar não precisas de conta.':'Demo: podes escrever qualquer dado'+(up?', menos o texto do quadro':'')+'.'}</div></div>`}
+<div class="btn bl" onclick="G.auth()">${up?'Criar conta':'Entrar'}</div><div class="mut" style="margin-top:8px;text-align:center">${SB.on?'Por agora a conta fica guardada só neste telemóvel. Para comprar não precisas de conta.':'Demo: podes escrever qualquer dado'+(up?', menos o texto do quadro':'')+'.'}</div></div>${SB.on&&S.admin?`<div class="card glass" style="padding:2px 0;margin-top:12px;border-color:var(--gr)"><div class="mi" onclick="G.admin()"><div class="e">${UI('tools',18)}</div><div>Painel de admin<small>Só para o dono do site</small></div><span class="ar">›</span></div></div>`:''}`}
 
 
 /* ---------- gráficos (histórico e admin) ---------- */
@@ -1271,7 +1271,7 @@ function adminTab(){
  if(AD==='cup')return cupAdm();if(AD==='conv')return convAdm();
  if(AD==='mkt')return mktAdm();
  if(AD==='prod'&&NP)return npAdm();
- if(AD==='prod')return `<div class="btn bl" onclick="G.npOpen()">+ Novo produto</div><div style="height:10px"></div>`+S.products.map((p,i)=>`<div class="card glass row"><div class="ic" style="width:38px;height:38px;font-size:18px">${p.e}</div><div class="g"><h3 style="font-size:13px">${esc(p.n)}</h3><p>${p.cat} · ${p.on?'Disponível':'Indisponível'}</p></div>${SB.on?`<span class="btn sm gh lkb" onclick="G.pedit(${i})">Editar</span>`:''}<span class="btn sm gh lkb" onclick="G.lkOpen(${i})">${UI('link',14)} Link</span><div class="tg ${p.on?'on':''}" onclick="G.ptog(${i})"></div></div>`).join('');
+ if(AD==='prod')return `<div class="btn bl" onclick="G.npOpen()">+ Novo produto</div><div style="height:10px"></div>`+S.products.map((p,i)=>`<div class="card glass row"><div class="ic ${p.img?'lgi':''}" style="width:38px;height:38px;font-size:18px">${pImg(p)}</div><div class="g"><h3 style="font-size:13px">${esc(p.n)}</h3><p>${p.cat} · ${p.on?'Disponível':'Indisponível'}</p></div>${SB.on?`<span class="btn sm gh lkb" onclick="G.pedit(${i})">Editar</span>`:''}<span class="btn sm gh lkb" onclick="G.lkOpen(${i})">${UI('link',14)} Link</span><div class="tg ${p.on?'on':''}" onclick="G.ptog(${i})"></div></div>`).join('');
  if(AD==='story')return `<div class="mut" style="margin-bottom:8px">Os stories aparecem no topo da Store e do Início. Liga, desliga ou cria um novo.</div>`+S.stories.map((s,i)=>`<div class="card glass row"><div class="ic" style="width:38px;height:38px;font-size:17px;background:radial-gradient(circle at 32% 28%,${s.c.split(',')[0]},${s.c.split(',')[1]} 75%)">${s.e}</div><div class="g"><h3 style="font-size:13px">${esc(s.t)}</h3><p>${s.sl.length} imagem(ns) · ${s.pid?'abre um produto':'abre a Store'}</p></div><div class="tg ${s.on?'on':''}" onclick="G.stog(${i})"></div></div>`).join('')+snForm();
  if(AD==='dir')return dirAdm();
  if(AD==='ger')return GM!=null?modAdm():genAdm();
@@ -1487,7 +1487,7 @@ rshare(id){const o=findOrd(id),tx='Recibo BC TECH DICAS · '+o.id+' · '+o.total
  compl(id){const o=findOrd(id);modal(`<h3>Completar o pagamento</h3><div class="mut">Falta: <b>${esc(o.falta||'')}</b>. Paga a diferença com o mesmo método e envia o novo comprovativo.</div><div class="lab">ID DA TRANSAÇÃO DA DIFERENÇA</div><input id="c_i" class="inp" placeholder="Ex.: ABC123XYZ"><div class="btn bl" style="margin:10px 0 8px" onclick="G.complOk('${id}')">Enviar comprovativo</div><div class="btn bl gh" onclick="G.closeM()">Cancelar</div>`)},
  complOk(id){const v=(($('c_i')||{}).value||'').trim();if(!v){toast('Escreve o ID da transação.');return}if(SB.on){complLive(id,v);return}if(S.orders.some(o=>[o.txid,o.txid2].some(x=>x&&x.toLowerCase()===v.toLowerCase()))){toast('Este ID de transação já foi usado.');return}const o=S.orders.find(x=>x.id===id);o.txid2=v;o.comp=(o.comp?o.comp+' · ':'')+'Diferença: ID '+v;o.st='Pendente';closeM();toast('Enviado. Voltou a ficar pendente.');render()},
  mtog(i){if(S.methods[i].soon){toast('O cartão fica "Brevemente" até ligarmos o pagamento automático.');return}S.methods[i].on=!S.methods[i].on;dbSyncSoon();render()},mreg(i,r){S.methods[i].reg=r;dbSyncSoon();render()},mset(i,k,v){S.methods[i].data[k]=v;save();dbSyncSoon()},
- ptog(i){ptogX(i)},pedit(i){peditX(i)},psave(){psaveX()},pushOn(){pushOnX()},pushOff(){pushOffX()},pushHelp(){modal('<h3>Desbloquear notificações</h3><div class="mut" style="line-height:1.5">1. No Chrome, toca nos três pontos e depois em <b>Definições</b>.<br>2. Toca em <b>Definições de sites</b> e depois em <b>Notificações</b>.<br>3. Procura <b>bctechdicas.store</b> e põe em <b>Permitir</b>.<br>4. Volta aqui e toca em Ativar.</div><div class="btn bl" style="margin-top:12px" onclick="G.closeM()">Ok</div>')},cset(k,v){S.contacts[k]=v;save()},
+ ptog(i){ptogX(i)},pedit(i){peditX(i)},pePic(el){const f=el.files&&el.files[0];if(!f)return;shrink(f,800,d=>{if(!PE)return;PE.img=d;const b=$('pe_ph');if(b){b.className='phbox has';b.innerHTML=peBox(d)}},'image/jpeg')},pePicDel(){if(!PE)return;PE.img='';const b=$('pe_ph');if(b){b.className='phbox';b.innerHTML=peBox('')}const d=$('pe_del');if(d)d.remove()},psave(){psaveX()},pushOn(){pushOnX()},pushOff(){pushOffX()},pushHelp(){modal('<h3>Desbloquear notificações</h3><div class="mut" style="line-height:1.5">1. No Chrome, toca nos três pontos e depois em <b>Definições</b>.<br>2. Toca em <b>Definições de sites</b> e depois em <b>Notificações</b>.<br>3. Procura <b>bctechdicas.store</b> e põe em <b>Permitir</b>.<br>4. Volta aqui e toca em Ativar.</div><div class="btn bl" style="margin-top:12px" onclick="G.closeM()">Ok</div>')},cset(k,v){S.contacts[k]=v;save()},
  sugg(){modal(`<h3>Sugere uma ferramenta</h3><input id="s_n" class="inp" placeholder="Nome da ferramenta"><input id="s_l" class="inp" placeholder="Link (opcional)"><div class="chips">${['Texto','Imagem','Vídeo','Áudio'].map((c,i)=>`<div class="ch ${i?'':'on'}" onclick="G.scat(this,'${c}')">${c}</div>`).join('')}</div><div class="btn bl" onclick="G.ssend()">Enviar sugestão</div><div class="mut" style="margin-top:8px">Aprovamos antes de aparecer.</div>`);SC='Texto'},
  scat(el,c){SC=c;[...el.parentNode.children].forEach(x=>x.classList.remove('on'));el.classList.add('on')},
  ssend(){const n=($('s_n')||{}).value||'';if(!n.trim()){toast('Escreve o nome.');return}S.sugg.push({n:n.trim(),l:($('s_l')||{}).value||'',c:SC});closeM();toast('Enviado! Aparece depois de aprovada.');render()},
@@ -1663,8 +1663,17 @@ const sbSave=s=>{SBS=s;try{s?localStorage.setItem(SBK,JSON.stringify(s)):localSt
 async function sbRaw(method,path,body,tok,extra){const h=Object.assign({apikey:SB.key,'Content-Type':'application/json'},extra||{});if(tok)h.Authorization='Bearer '+tok;
  const r=await fetch(SB.url+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)});let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
 const sbGet=async q=>{const r=await sbRaw('GET','/rest/v1/'+q);if(!r.ok)throw new Error('db '+r.status);return r.j};
-async function sbRefresh(){if(!SBS||!SBS.refresh_token)return false;try{const r=await sbRaw('POST','/auth/v1/token?grant_type=refresh_token',{refresh_token:SBS.refresh_token});if(r.ok&&r.j&&r.j.access_token){sbSave(r.j);return true}if(r.status>=400&&r.status<500)sbSave(null)}catch(e){}return false}
+let _rf=null;
+function sbRefresh(){if(_rf)return _rf;_rf=(async()=>{if(!SBS||!SBS.refresh_token)return false;const usado=SBS.refresh_token;
+  try{const r=await sbRaw('POST','/auth/v1/token?grant_type=refresh_token',{refresh_token:usado});
+   if(r.ok&&r.j&&r.j.access_token){sbSave(r.j);return true}
+   if(r.status===400||r.status===401||r.status===403){let o=null;try{o=JSON.parse(localStorage.getItem(SBK)||'null')}catch(e){}
+    if(o&&o.refresh_token&&o.refresh_token!==usado){SBS=o;return true}
+    sbSave(null);S.admin=false}
+  }catch(e){}return false})().finally(()=>{_rf=null});return _rf}
+const sbPerto=()=>!!(SBS&&SBS.expires_at&&SBS.expires_at*1000<Date.now()+90000);
 async function sbReq(method,path,body,prefer){if(!SBS)return{ok:false,status:401,j:null};const ex=prefer?{Prefer:prefer}:{};
+ if(sbPerto())await sbRefresh();if(!SBS)return{ok:false,status:401,j:null};
  let r=await sbRaw(method,'/rest/v1/'+path,body,SBS.access_token,ex);
  if((r.status===401||r.status===403&&r.j&&/jwt/i.test(JSON.stringify(r.j)))&&await sbRefresh())r=await sbRaw(method,'/rest/v1/'+path,body,SBS.access_token,ex);
  return r}
@@ -1675,6 +1684,7 @@ const fromDB=r=>{const o={id:r.id,cat:r.categoria,n:r.nome,e:r.emoji||'',d:r.des
  if(r.preco_mzn===null||r.preco_mzn===undefined)o.neg=1;
  const op=r.opcoes||[];if(op.length>1&&op.some(x=>x.preco_mzn!==null&&x.preco_mzn!==undefined))o.prices=op.map(x=>x.preco_mzn!==null&&x.preco_mzn!==undefined?x.preco_mzn+' MZN':'');
  if(r.extra&&typeof r.extra==='object')Object.keys(r.extra).forEach(k=>{if(!(k in o))o[k]=r.extra[k]});
+ o._x=(r.extra&&typeof r.extra==='object')?r.extra:{};if(o.logo&&!o.img&&LOGOS[o.logo])o.img=LOGOS[o.logo];
  return o};
 let SYN=null,synT=null;
 const synSnap=()=>({taxas:{USD:S.rates.USD,USDT:S.rates.USDT,AOA:S.rates.AOA},contactos:S.contacts,oferta_relampago:{ativa:!!S.flash.on,titulo:S.flash.t||'',texto:S.flash.x||'',fim:S.flash.end||null,produto_id:S.flash.pid||null}});
@@ -1801,9 +1811,16 @@ async function ptogX(i){const p=S.products[i];if(!p)return;
  if(!row){toast('Não foi possível guardar. Entra outra vez no admin.');return}
  const k=S.products.findIndex(x=>x.id===p.id);if(k>=0)S.products[k]=fromDB(row);save();render()}
 let PE=null;
+async function sbUpload(pid,data){try{const b=await (await fetch(data)).blob();const path=String(pid).replace(/[^\w-]/g,'')+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'.jpg';
+ const go=()=>fetch(SB.url+'/storage/v1/object/produtos/'+path,{method:'POST',headers:{apikey:SB.key,Authorization:'Bearer '+(SBS&&SBS.access_token||''),'Content-Type':'image/jpeg','Cache-Control':'max-age=31536000'},body:b});
+ if(sbPerto())await sbRefresh();let r=await go();if((r.status===400||r.status===401||r.status===403)&&await sbRefresh())r=await go();
+ return r.ok?SB.url+'/storage/v1/object/public/produtos/'+path:null}catch(e){return null}}
+const peBox=src=>src?`<img src="${src}" alt=""><span class="phc">Mudar foto</span>`:`<div style="color:var(--gr)">${UI('cam',28)}</div><b>Adicionar foto</b><small>Toca para escolher da galeria</small>`;
 function peditX(i){const p=S.products[i];if(!p)return;PE={i,id:p.id};
  const op=p.opts&&p.opts.length?p.opts:['Única'],pv=k=>(p.prices&&p.prices[k])||p.price||'';
+ const own=!!(p._x&&p._x.img);
  modal(`<h3>Editar produto</h3><div style="max-height:62vh;overflow:auto;padding-right:2px">
+ <div class="lab">FOTO DO PRODUTO</div><input id="pe_f" type="file" accept="image/*" style="display:none" onchange="G.pePic(this)"><div id="pe_ph" class="phbox ${p.img?'has':''}" onclick="document.getElementById('pe_f').click()">${peBox(p.img)}</div>${own?`<div id="pe_del" class="mut" style="margin:6px 0 0;cursor:pointer;color:var(--bad)" onclick="G.pePicDel()">Tirar a foto</div>`:''}
  <div class="lab">NOME</div><input class="inp" id="pe_n" value="${esc(p.n)}">
  <div class="lab">DESCRIÇÃO CURTA</div><input class="inp" id="pe_d" value="${esc(p.d||'')}">
  ${op.map((o,k)=>`<div class="lab">PREÇO${op.length>1?' · '+esc(o).toUpperCase():''} (MZN)</div><input class="inp" id="pe_p${k}" value="${esc(pv(k))}" placeholder="Vazio = preço pelo WhatsApp">`).join('')}
@@ -1821,6 +1838,9 @@ async function psaveX(){if(!PE)return;const p=S.products[PE.i];if(!p||p.id!==PE.
  const dx=g('pe_x'),du=g('pe_u');if(dx&&(!/^\d+$/.test(dx)||+dx<1||+dx>90)){toast('O desconto é um número de 1 a 90.');return}
  if(dx&&!du){toast('Escolhe até que dia vale o desconto.');return}
  const patch={nome,descricao:g('pe_d'),opcoes:op.map((o,k)=>({nome:o,preco_mzn:pre[k].n})),preco_texto:pre[0].tx,preco_mzn:pre[0].n,estoque:est?+est:null,selo:g('pe_s')||null,desconto_pct:dx?+dx:null,desconto_ate:dx?du+'T23:59:59+02:00':null};
+ if(PE.img!==undefined){const ex=Object.assign({},p._x||{});
+  if(PE.img){toast('A enviar a foto…');const u=await sbUpload(p.id,PE.img);if(!u){toast('Não consegui enviar a foto. Tenta outra vez.');return}ex.img=u}else delete ex.img;
+  patch.extra=ex}
  const row=await dbPatchProd(p.id,patch);if(!row){toast('Não foi possível guardar. Entra outra vez no admin.');return}
  S.products[PE.i]=fromDB(row);save();G.closeM();toast('Produto guardado.');render()}
 async function npLive(o){
@@ -1830,15 +1850,21 @@ async function npLive(o){
  const row={id:o.id,categoria:o.cat,grupo:o.grp||null,nome:o.n,emoji:o.e,descricao:o.d||'',descricao_longa:o.d||'',opcoes:op.map((n,k)=>({nome:n,preco_mzn:o.free?null:num(o.prices?o.prices[k]:o.price)})),preco_texto:o.free?'Grátis':(o.price||''),preco_mzn:o.free?null:num(o.price),estoque:(o.est===undefined||o.est===null)?null:o.est,ativo:true,entrega:o.deliv||'man',dados_reais:true,ordem:ord,extra:ex};
  try{const r=await sbReq('POST','produtos',row,'return=representation');
   if(!r.ok||!Array.isArray(r.j)||r.j.length!==1){toast('Não foi possível guardar. Entra outra vez no admin.');return}
-  S.products.unshift(fromDB(r.j[0]));const img=!!(o.img||(o.shots&&o.shots.length));NP=null;AD='prod';save();
-  toast('Produto criado e guardado.'+(img?' As fotos ainda não são guardadas.':''));render()}
+  let row2=r.j[0],falhou=false;const dat=s=>typeof s==='string'&&s.startsWith('data:');
+  if(dat(o.img)||(o.shots&&o.shots.length)){toast('A enviar as fotos…');const ex2=Object.assign({},row2.extra||{});
+   if(dat(o.img)){const u=await sbUpload(o.id,o.img);if(u)ex2.img=u;else falhou=true}
+   const us=[];for(const s of (o.shots||[]).filter(dat)){const u=await sbUpload(o.id,s);if(u)us.push(u);else falhou=true}
+   if(us.length)ex2.shots=us;
+   if(ex2.img||us.length){const r2=await dbPatchProd(o.id,{extra:ex2});if(r2)row2=r2;else falhou=true}}
+  S.products.unshift(fromDB(row2));NP=null;AD='prod';save();
+  toast('Produto criado e guardado.'+(falhou?' Alguma foto não foi guardada: edita o produto e põe a foto outra vez.':''));render()}
  catch(e){toast('Sem ligação à internet. Tenta outra vez.')}}
-if(SB.on){S.admin=false;S.seen=true;if(!S.liveInit){S.liveInit=1;S.orders=S.orders.filter(o=>o.db);S.nf=[];S.seq=0;S.saldo=0}
+if(SB.on){S.admin=!!(SBS&&S.admin);S.seen=true;if(!S.liveInit){S.liveInit=1;S.orders=S.orders.filter(o=>o.db);S.nf=[];S.seq=0;S.saldo=0}
  S.methods.forEach(m=>{if(!m.fromDb){m.on=false;Object.keys(m.data||{}).forEach(k=>m.data[k]='')}});const _db=document.querySelector('.demo');if(_db)_db.remove();save()}
 const _lk=openLink();const _rs=_lk?false:payRestore();
 render();
 dbLoad();
-if(SB.on&&SBS)adminCheck().then(ok=>{if(ok===true){S.admin=true;save();loadAO();render()}else if(ok===false)sbSave(null)});
+if(SB.on&&SBS)adminCheck().then(ok=>{if(ok===true){S.admin=true;save();loadAO();render()}else if(ok===false){sbSave(null);if(S.admin){S.admin=false;save();render()}}});
 if(SB.on){const ah=()=>{if(location.hash.toLowerCase()!=='#admin')return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   const run=()=>G.admin();if(SBS){adminCheck().then(ok=>{if(ok===true){S.admin=true;save();loadAO()}run()}).catch(run)}else run()};
  setTimeout(ah,400);window.addEventListener('hashchange',ah)}
