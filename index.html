@@ -556,6 +556,7 @@ html[data-theme=dark] .inst{background:#12231b}
 .bkx{display:flex;gap:8px;align-items:center}
 .shi.fvh{color:var(--mut)}.shi.fvh.on{color:#e5484d;background:rgba(229,72,77,.10);border-color:rgba(229,72,77,.35)}.shi.fvh.on svg,.fvx svg{fill:currentColor}
 .fvx{color:#e5484d;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;cursor:pointer}
+.am{white-space:pre-line;overflow-wrap:anywhere}.am.w{opacity:.65;font-style:italic}
 </style></head><body>
 <div id="app"><div id="bg" class="bg"></div><div class="demo">DEMO · DADOS DE EXEMPLO</div><div id="top"></div><div id="main"><div class="skl"><i style="height:120px"></i><i style="height:84px"></i><i style="height:84px"></i><i style="height:84px"></i></div></div></div>
 <div id="nav" class="nav glass"></div><div id="story"></div><div id="modal"></div><div id="toast"></div>
@@ -1600,15 +1601,18 @@ function asAns(q){const t=noAc(q);
  if(/cv|curriculo|trabalho|ferrament/.test(t))return 'Nas Ferramentas tens o gerador de CV (o modelo simples é grátis) e o gerador de trabalhos, que ainda está «Brevemente».';
  if(/entrega|receb/.test(t))return 'Depois da aprovação, recebes o produto no canal que escolheste: WhatsApp, Telegram ou e-mail.';
  return null}
-function asRender(){const c=S.contacts;let h='';
- AS.m.forEach(x=>{h+=`<div class="am ${x.r}">${esc(x.t)}${x.c?`<div class="amc"><span class="btn sm" onclick="G.toast('Abre o WhatsApp.')">WhatsApp</span><span class="btn sm gh" onclick="G.toast('Abre o Telegram.')">Telegram</span></div>`:''}</div>`});
+const asMsgsHtml=()=>{const c=S.contacts,wa='https://wa.me/'+String(c.whatsapp||'').replace(/\D/g,''),tg='https://t.me/'+String(c.telegram||'').replace('@','');let h='';
+ AS.m.forEach(x=>{h+=`<div class="am ${x.r}${x.w?' w':''}">${esc(x.t)}${x.c?`<div class="amc"><a class="btn sm" target="_blank" rel="noopener" style="text-decoration:none" href="${wa}">WhatsApp</a><a class="btn sm gh" target="_blank" rel="noopener" style="text-decoration:none" href="${tg}">Telegram</a></div>`:''}</div>`});return h};
+function asMsgs(){const m=$('apm');if(!m)return;m.innerHTML=asMsgsHtml();m.scrollTop=m.scrollHeight}
+function asRender(){const h=asMsgsHtml();
  const ic=(d)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ const chips=AS.live?['Como pago?','Como recebo o produto?','Qual é a garantia?','Falar com o suporte']:['Como pago?','Como funciona a carteira?','Qual é a garantia?','Esqueci a senha'];
  $('asst').innerHTML=`<div class="afab ${AS.open?'hide':''}" onclick="G.asst()" title="Assistente"><img src="${IAI}" alt="Assistente"></div>
  <div class="ap glass ${AS.open?'on':''}"><div class="aph"><img class="aph-i" src="${IAI}" alt=""><div style="flex:1"><b>Assistente BC TECH</b><small>Responde sobre o site</small></div><div class="apx" onclick="G.asst()">${ic('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>')}</div></div>
- <div class="apd">Demo: respostas de exemplo</div><div class="apm" id="apm">${h}</div>
- <div class="apc">${['Como pago?','Como funciona a carteira?','Qual é a garantia?','Esqueci a senha'].map(q=>`<span class="ch" onclick="G.ask('${q}')">${q}</span>`).join('')}</div>
- <div class="apnote"><b>Sou uma IA e as minhas respostas podem estar erradas.</b> Confirma com o suporte antes de pagar. Não escrevas senhas nem dados pessoais. Não aprovo pagamentos nem mexo em carteiras.</div>
- <div class="apinp"><input id="api" class="inp" placeholder="Escreve a tua pergunta…" onkeydown="if(event.key==='Enter')G.askIn()"><div class="apsb" onclick="G.askIn()">${ic('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>')}</div></div></div>`;
+ ${AS.live?'':'<div class="apd">Demo: respostas de exemplo</div>'}<div class="apm" id="apm">${h}</div>
+ <div class="apc">${chips.map(q=>`<span class="ch" onclick="G.ask('${q}')">${q}</span>`).join('')}</div>
+ <div class="apnote"><b>Sou uma IA e as minhas respostas podem estar erradas.</b> Confirma com o suporte antes de pagar. Não escrevas senhas nem dados pessoais. ${AS.live?'Não aprovo pagamentos nem mexo em pedidos.':'Não aprovo pagamentos nem mexo em carteiras.'}</div>
+ <div class="apinp"><input id="api" class="inp" placeholder="Escreve a tua pergunta…" maxlength="300" onkeydown="if(event.key==='Enter')G.askIn()"><div class="apsb" onclick="G.askIn()">${ic('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>')}</div></div></div>`;
  const m=$('apm');if(m)m.scrollTop=m.scrollHeight}
 const SITE='https://bctechdicas.store/';
 Object.assign(G,{ivShare(k){const c=ivCfg(),code=ivCode();SH={u:SITE+'?convite='+code,t:'Usa o meu código '+code+' na BC TECH DICAS e ganha '+c.pct+'% em apps, cursos e ferramentas.'};G.shGo(k)},
@@ -1629,13 +1633,25 @@ Object.assign(G,{shUrl(){return SH.u},shGo(k){const u=encodeURIComponent(SH.u),t
    if(mob&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'BC TECH DICAS',text:SH.t+' '+SH.u}).catch(()=>{});return}
    shModal(`<img src="${SH.o}" alt="Imagem de partilha: ${esc(p.n)}" style="width:100%;border-radius:14px;margin-bottom:8px;display:block"><a class="btn bl" style="margin-bottom:10px;text-decoration:none;text-align:center" href="${SH.o}" download="${esc(SH.f.name)}">Descarregar imagem</a>`)}).catch(e=>{console.error(e);if(mob){navigator.share({title:'BC TECH DICAS',text:SH.t,url:SH.u}).catch(()=>{})}else shModal('')})},
  asst(){AS.open=!AS.open;asRender()},
- ask(q){AS.m.push({r:'u',t:q});if(AS.busy){AS.m.push({r:'b',t:'Hoje estou ocupado e não consigo responder agora. Fala com o suporte:',c:1})}else{const a=asAns(q);AS.m.push(a?{r:'b',t:a}:{r:'b',t:'Não tenho a certeza disso. Fala com o suporte:',c:1})}asRender()},
- askIn(){const v=(($('api')||{}).value||'').trim();if(v)G.ask(v)}});
+ ask(q){if(AS.live)return askLive(q);AS.m.push({r:'u',t:q});if(AS.busy){AS.m.push({r:'b',t:'Hoje estou ocupado e não consigo responder agora. Fala com o suporte:',c:1})}else{const a=asAns(q);AS.m.push(a?{r:'b',t:a}:{r:'b',t:'Não tenho a certeza disso. Fala com o suporte:',c:1})}asMsgs()},
+ askIn(){const i=$('api'),v=((i||{}).value||'').trim();if(!v)return;if(AS.live&&AS.w)return;if(i)i.value='';G.ask(v)}});
 const _as=document.createElement('div');_as.id='asst';document.body.appendChild(_as);asRender();
 $('modal').onclick=closeM;
 /* ===== BASE DE DADOS (Supabase): só no site real; no demo do Claude continua tudo local ===== */
 const SB={url:'https://wsdhgsobhvrsuccwhquw.supabase.co',key:'sb_publishable_auN5W-UCLcH70JVdYb1LNg_Oolaosu0',on:/(^|\.)bctechdicas\.store$/.test(location.hostname)||window.BCTD_DB===true};
 const SBK='bctd_sess';let SBS=null;try{SBS=JSON.parse(localStorage.getItem(SBK)||'null')}catch(e){}
+
+/* ===== ASSISTENTE DE IA (Groq, via função do servidor) ===== */
+async function askLive(q){if(AS.w)return;q=String(q||'').trim().slice(0,300);if(!q)return;
+ AS.m.push({r:'u',t:q});AS.w=1;const wait={r:'b',t:'A escrever…',w:1};AS.m.push(wait);asMsgs();
+ const hist=AS.m.filter(x=>!x.w&&!x.err).map(x=>({r:x.r,t:x.t})).slice(-9);
+ let res=null;const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);
+ try{const r=await fetch(SB.url+'/functions/v1/assistente',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key},body:JSON.stringify({m:hist}),signal:ctl.signal});res=await r.json().catch(()=>null)}catch(e){res=null}
+ clearTimeout(to);AS.m=AS.m.filter(x=>x!==wait);
+ if(res&&res.ok&&res.t)AS.m.push({r:'b',t:res.t,c:res.c?1:0});
+ else AS.m.push({r:'b',t:res&&res.e==='limite'?'Fizeste muitas perguntas seguidas. Tenta daqui a um pouco ou fala com o suporte:':'Agora não consigo responder. Fala com o suporte:',c:1,err:1});
+ AS.w=0;asMsgs()}
+if(SB.on){AS.live=1;AS.m=[{r:'b',t:'Olá! Sou o assistente da BC TECH DICAS. Posso ajudar com produtos, preços e como comprar. O que queres saber?'}];asRender()}
 const sbSave=s=>{SBS=s;try{s?localStorage.setItem(SBK,JSON.stringify(s)):localStorage.removeItem(SBK)}catch(e){}};
 async function sbRaw(method,path,body,tok,extra){const h=Object.assign({apikey:SB.key,'Content-Type':'application/json'},extra||{});if(tok)h.Authorization='Bearer '+tok;
  const r=await fetch(SB.url+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body)});let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,status:r.status,j}}
