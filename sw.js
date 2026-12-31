@@ -1,7 +1,7 @@
 /* BC TECH DICAS · service worker simples
    Guarda o site no telemóvel para abrir mais rápido e funcionar com a rede fraca.
    Para forçar uma atualização, muda o número da versão abaixo. */
-const V = 'bctd-v4';
+const V = 'bctd-v5';
 const BASE = ['./', 'index.html', 'produtos.js', 'logos.js', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -44,4 +44,26 @@ self.addEventListener('fetch', e => {
       return m || net;
     })
   );
+});
+
+/* Notificações do site (só o dono as ativa, no admin). */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.t || 'BC TECH DICAS', {
+    body: d.b || '',
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    tag: d.c || 'pedido',
+    data: { u: d.u || '/' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const u = (e.notification.data && e.notification.data.u) || '/';
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
+    for (const c of l) { if ('focus' in c) return c.focus(); }
+    return clients.openWindow(u);
+  }));
 });

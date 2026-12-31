@@ -1027,7 +1027,7 @@ function avisAdm(){const TO=['Todos os clientes','Só quem tem conta','Clientes 
 return `<div class="mut" style="margin-bottom:8px">Os avisos aparecem no sino do cliente. Os de pedidos e carteira são automáticos. Os outros escreves tu.</div>
 <div class="lab">ENVIAR AVISO</div><div class="card glass"><div class="lab" style="margin-top:0">TÍTULO</div><input class="inp" placeholder="Ex.: Novo curso disponível" value="${esc(AVF.t)}" oninput="AVF.t=this.value"><div class="lab">MENSAGEM</div><textarea class="inp" placeholder="Escreve uma mensagem curta" oninput="AVF.m=this.value">${esc(AVF.m)}</textarea><div class="lab">PARA QUEM</div><div class="chips">${TO.map((x,i)=>`<div class="ch ${AVF.to===i?'on':''}" onclick="G.avSet('to',${i})">${x}</div>`).join('')}</div><div class="lab">AO TOCAR, ABRE</div><div class="chips">${GO.map((x,i)=>`<div class="ch ${AVF.go===i?'on':''}" onclick="G.avSet('go',${i})">${x}</div>`).join('')}</div><div style="margin-top:12px"><span class="btn bl" onclick="G.avSend()">${UI('bell',15)} Enviar aviso</span></div></div>
 <div class="lab">AUTOMÁTICOS</div><div class="card glass" style="padding:2px 0">${NAUTO.map(a=>`<div class="mi" onclick="G.avAuto('${a[0]}')"><div class="e">${UI(a[0]==='novo'||a[0]==='cli'?'mail':a[0]==='recus'?'alert':a[0]==='saldo'?'receipt':'ok',18)}</div><div>${a[1]}<small>${a[2]}</small></div><div class="tg ${nauto()[a[0]]?'on':''}"></div></div>`).join('')}</div>
-<div class="warn" style="margin-top:8px"><b>${UI('bulb',15)} Os teus avisos</b><br>Na versão final, o aviso de "Novo pedido" pode chegar também ao teu Telegram, para saberes logo mesmo fora do site.</div>
+${SB.on?pushCard():`<div class="warn" style="margin-top:8px"><b>${UI('bulb',15)} Os teus avisos</b><br>Na versão final, o aviso de "Novo pedido" pode chegar também ao teu Telegram, para saberes logo mesmo fora do site.</div>`}
 <div class="lab">ENVIADOS</div>`+(sent.length?sent.map(x=>`<div class="card glass row"><div class="nfi k-adm">${UI('mail',19)}</div><div class="g"><h3 style="font-size:13px">${esc(x.t)}</h3><p>${esc(x.to)} · ${x.w}</p></div></div>`).join(''):'<div class="card glass"><p>Ainda não enviaste nenhum aviso.</p></div>')}
 function maintPage(){const m=mnt(),c=S.contacts,wa='https://wa.me/'+c.whatsapp.replace(/\D/g,'');return `<div class="card glass" style="text-align:center;padding:26px 18px;margin-top:14px"><img class="ico" style="width:56px;height:56px;border-radius:15px;display:block;margin:0 auto 12px" src="${ICON}" alt="BC TECH DICAS"><div style="color:var(--gr)">${UI('tools',44)}</div><h2 style="margin-top:6px">${esc(m.t)}</h2><div class="sub" style="margin-top:6px">${esc(m.m)}</div>${m.back?`<span class="tag t-y" style="margin-top:12px">Voltamos ${esc(m.back)}</span>`:''}</div><div class="lab">FALA CONNOSCO</div><a class="card glass row" style="text-decoration:none;color:inherit" href="${wa}" target="_blank">${br('whatsapp')}<div class="g"><h3>WhatsApp</h3><p>${esc(c.whatsapp)}</p></div><span class="btn sm gh">Abrir ↗</span></a><a class="card glass row" style="text-decoration:none;color:inherit" href="https://t.me/${esc(c.telegram.replace('@',''))}" target="_blank">${br('telegram')}<div class="g"><h3>Telegram</h3><p>${esc(c.telegram)}</p></div><span class="btn sm gh">Abrir ↗</span></a>${c.tiktok?`<div class="card glass row">${br('tiktok')}<div class="g"><h3>TikTok</h3><p>${esc(c.tiktok)}</p></div></div>`:''}`}
 const bDate=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+' '+MES[d.getMonth()]+' '+d.getFullYear()};
@@ -1485,7 +1485,7 @@ rshare(id){const o=findOrd(id),tx='Recibo BC TECH DICAS · '+o.id+' · '+o.total
  compl(id){const o=findOrd(id);modal(`<h3>Completar o pagamento</h3><div class="mut">Falta: <b>${esc(o.falta||'')}</b>. Paga a diferença com o mesmo método e envia o novo comprovativo.</div><div class="lab">ID DA TRANSAÇÃO DA DIFERENÇA</div><input id="c_i" class="inp" placeholder="Ex.: ABC123XYZ"><div class="btn bl" style="margin:10px 0 8px" onclick="G.complOk('${id}')">Enviar comprovativo</div><div class="btn bl gh" onclick="G.closeM()">Cancelar</div>`)},
  complOk(id){const v=(($('c_i')||{}).value||'').trim();if(!v){toast('Escreve o ID da transação.');return}if(SB.on){complLive(id,v);return}if(S.orders.some(o=>[o.txid,o.txid2].some(x=>x&&x.toLowerCase()===v.toLowerCase()))){toast('Este ID de transação já foi usado.');return}const o=S.orders.find(x=>x.id===id);o.txid2=v;o.comp=(o.comp?o.comp+' · ':'')+'Diferença: ID '+v;o.st='Pendente';closeM();toast('Enviado. Voltou a ficar pendente.');render()},
  mtog(i){if(S.methods[i].soon){toast('O cartão fica "Brevemente" até ligarmos o pagamento automático.');return}S.methods[i].on=!S.methods[i].on;dbSyncSoon();render()},mreg(i,r){S.methods[i].reg=r;dbSyncSoon();render()},mset(i,k,v){S.methods[i].data[k]=v;save();dbSyncSoon()},
- ptog(i){ptogX(i)},pedit(i){peditX(i)},psave(){psaveX()},cset(k,v){S.contacts[k]=v;save()},
+ ptog(i){ptogX(i)},pedit(i){peditX(i)},psave(){psaveX()},pushOn(){pushOnX()},pushOff(){pushOffX()},pushHelp(){modal('<h3>Desbloquear notificações</h3><div class="mut" style="line-height:1.5">1. No Chrome, toca nos três pontos e depois em <b>Definições</b>.<br>2. Toca em <b>Definições de sites</b> e depois em <b>Notificações</b>.<br>3. Procura <b>bctechdicas.store</b> e põe em <b>Permitir</b>.<br>4. Volta aqui e toca em Ativar.</div><div class="btn bl" style="margin-top:12px" onclick="G.closeM()">Ok</div>')},cset(k,v){S.contacts[k]=v;save()},
  sugg(){modal(`<h3>Sugere uma ferramenta</h3><input id="s_n" class="inp" placeholder="Nome da ferramenta"><input id="s_l" class="inp" placeholder="Link (opcional)"><div class="chips">${['Texto','Imagem','Vídeo','Áudio'].map((c,i)=>`<div class="ch ${i?'':'on'}" onclick="G.scat(this,'${c}')">${c}</div>`).join('')}</div><div class="btn bl" onclick="G.ssend()">Enviar sugestão</div><div class="mut" style="margin-top:8px">Aprovamos antes de aparecer.</div>`);SC='Texto'},
  scat(el,c){SC=c;[...el.parentNode.children].forEach(x=>x.classList.remove('on'));el.classList.add('on')},
  ssend(){const n=($('s_n')||{}).value||'';if(!n.trim()){toast('Escreve o nome.');return}S.sugg.push({n:n.trim(),l:($('s_l')||{}).value||'',c:SC});closeM();toast('Enviado! Aparece depois de aprovada.');render()},
@@ -1742,6 +1742,34 @@ async function admPatch(o,patch,logMsg,okMsg){const body=Object.assign({},patch)
   const n=fromOrder(r.j[0]),k=AO.findIndex(x=>x.rid===o.rid);if(k>=0)AO[k]=n;toast(okMsg);render()}
  catch(e){toast('Sem ligação à internet. Tenta outra vez.')}}
 if(SB.on){setInterval(()=>{if(document.hidden)return;if(S.admin)loadAO();syncOrders()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S.admin)loadAO();syncOrders()}})}
+
+/* ===== NOTIFICAÇÃO DO SITE (push) para o dono ===== */
+const VAPID_PUB='BM0Ep-Lt2FyrFvGfzCkJgyMYrUIDaMa-3cFW0aCd-RtH72YC-yPSz2s-YnfdhTyX49aFECpV9Mb0VRgevyqtCOU';
+let PUSHST=null,PUSHBUSY=false;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u8=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function pushState(){if(!pushOK())return 'nosup';if(Notification.permission==='denied')return 'blocked';
+ try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();return s&&Notification.permission==='granted'?'on':'off'}catch(e){return 'off'}}
+function pushCard(){if(PUSHST===null){setTimeout(()=>pushState().then(s=>{PUSHST=s;render()}),0)}
+ const s=PUSHST,tg='<div class="mi"><div class="e">'+UI('ok',18)+'</div><div>Telegram<small>Ligado. Recebes cada pedido novo no bot de avisos.</small></div></div>';
+ const txt={on:['Ligada neste telemóvel','Desativar','G.pushOff()'],off:['Desligada neste telemóvel','Ativar neste telemóvel','G.pushOn()'],blocked:['Bloqueada no Chrome','Como desbloquear','G.pushHelp()'],nosup:['Este aparelho não suporta','',''],null:['A ver…','','']}[s]||['A ver…','',''];
+ return `<div class="lab">AVISOS PARA TI (DONO)</div><div class="card glass" style="padding:2px 0">${tg}<div class="mi"><div class="e">${UI('bell',18)}</div><div>Notificação do site<small>${txt[0]}</small></div>${txt[1]?`<span class="btn sm${s==='on'?' gh':''}" onclick="${txt[2]}">${txt[1]}</span>`:''}</div></div><div class="mut" style="margin-top:6px">A notificação aparece no telemóvel, mesmo com o site fechado. Ativa em cada aparelho que usares.</div>`}
+async function pushOnX(){if(PUSHBUSY)return;PUSHBUSY=true;
+ try{if(!pushOK()){toast('Este aparelho não suporta notificações.');return}
+  const perm=await Notification.requestPermission();
+  if(perm!=='granted'){PUSHST=perm==='denied'?'blocked':'off';toast(perm==='denied'?'Bloqueaste as notificações.':'Não ativaste as notificações.');return}
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(VAPID_PUB)});
+  const j=sub.toJSON(),k=j.keys||{};
+  const r=await sbReq('POST','push_subs?on_conflict=endpoint',{endpoint:sub.endpoint,p256dh:k.p256dh,auth:k.auth},'resolution=merge-duplicates,return=minimal');
+  if(!r.ok){try{await sub.unsubscribe()}catch(e){}toast('Não foi possível ativar. Entra outra vez no admin.');return}
+  PUSHST='on';toast('Notificação ativada neste telemóvel.');
+  try{reg.showNotification('BC TECH DICAS',{body:'Pronto! Vais receber aqui os pedidos novos.',icon:'icon-192.png',badge:'icon-192.png',tag:'teste'})}catch(e){}}
+ catch(e){toast('Não foi possível ativar as notificações.')}
+ finally{PUSHBUSY=false;render()}}
+async function pushOffX(){try{const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription();
+  if(s){await sbReq('DELETE','push_subs?endpoint=eq.'+encodeURIComponent(s.endpoint));await s.unsubscribe()}PUSHST='off';toast('Notificação desligada neste telemóvel.')}
+ catch(e){toast('Não foi possível desligar.')}render()}
 /* --- produtos no admin --- */
 async function dbPatchProd(id,patch){try{const r=await sbReq('PATCH','produtos?id=eq.'+encodeURIComponent(id),patch,'return=representation');return r.ok&&Array.isArray(r.j)&&r.j.length===1?r.j[0]:null}catch(e){return null}}
 async function ptogX(i){const p=S.products[i];if(!p)return;
