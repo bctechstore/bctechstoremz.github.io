@@ -1631,8 +1631,30 @@ Object.assign(G,{shUrl(){return SH.u},shGo(k){const u=encodeURIComponent(SH.u),t
  askIn(){const v=(($('api')||{}).value||'').trim();if(v)G.ask(v)}});
 const _as=document.createElement('div');_as.id='asst';document.body.appendChild(_as);asRender();
 $('modal').onclick=closeM;
+/* ===== BASE DE DADOS (Supabase): só no site real; no demo do Claude continua tudo local ===== */
+const SB={url:'https://wsdhgsobhvrsuccwhquw.supabase.co',key:'sb_publishable_auN5W-UCLcH70JVdYb1LNg_Oolaosu0',on:/(^|\.)bctechdicas\.store$/.test(location.hostname)||window.BCTD_DB===true};
+const sbGet=async q=>{const r=await fetch(SB.url+'/rest/v1/'+q,{headers:{apikey:SB.key}});if(!r.ok)throw new Error('db '+r.status);return r.json()};
+const fromDB=r=>{const o={id:r.id,cat:r.categoria,n:r.nome,e:r.emoji||'',d:r.descricao||'',dd:r.descricao_longa||'',opts:(r.opcoes||[]).map(x=>x.nome),on:!!r.ativo,deliv:r.entrega||'man',price:r.preco_texto||''};
+ if(r.grupo)o.grp=r.grupo;if(r.dados_reais)o.real=1;if(r.duracao)o.dur=r.duracao;if(r.garantia)o.garT=r.garantia;o.ent=r.entrega_info||'';if(r.selo)o.selo=r.selo;if(r.logo)o.logo=r.logo;
+ if(r.estoque!==null&&r.estoque!==undefined)o.est=r.estoque;if(r.desconto_pct)o.desc=r.desconto_pct;if(r.inclui&&r.inclui.length)o.inc=r.inclui;
+ const op=r.opcoes||[];if(op.length>1&&op.some(x=>x.preco_mzn!==null&&x.preco_mzn!==undefined))o.prices=op.map(x=>x.preco_mzn!==null&&x.preco_mzn!==undefined?x.preco_mzn+' MZN':'');
+ return o};
+async function dbLoad(){
+ if(!SB.on)return;
+ try{
+  const [pr,df]=await Promise.all([sbGet('produtos?select=*&order=ordem'),sbGet('definicoes?select=chave,valor')]);
+  const before=JSON.stringify([S.products,S.rates,S.contacts,S.flash]);
+  if(Array.isArray(pr)&&pr.length)S.products=pr.map(fromDB);
+  (df||[]).forEach(d=>{const v=d.valor||{};
+   if(d.chave==='taxas'){if(v.USDT>0)S.rates.USDT=+v.USDT;if(v.AOA>0)S.rates.AOA=+v.AOA}
+   else if(d.chave==='contactos'){Object.keys(v).forEach(k=>{if(typeof v[k]==='string'&&v[k])S.contacts[k]=v[k]})}
+   else if(d.chave==='oferta_relampago'){S.flash={on:!!v.ativa,ex:false,t:v.titulo||'',x:v.texto||'',end:v.fim||'',pid:v.produto_id||'',e:(S.flash&&S.flash.e)||'🎁'}}});
+  if(JSON.stringify([S.products,S.rates,S.contacts,S.flash])!==before){save();render()}
+ }catch(e){console.warn('Base de dados indisponível; a usar os dados guardados no site.')}
+}
 const _lk=openLink();const _rs=_lk?false:payRestore();
 render();
+dbLoad();
 if(_rs)setTimeout(()=>toast('Continuas de onde ficaste.'),500);
 if(!S.seen){S.seen=true;save();modal(`<h3>Demo do site BC TECH DICAS</h3><div class="dd"><p><b>Tudo aqui é de exemplo.</b> Nomes, preços e dados são falsos. Nada é enviado a ninguém.</p><h4>Para analisares</h4><p>1. Navega pelas páginas.<br>2. Na Store, faz uma <b>compra de teste</b> até ao fim.<br>3. Vai a <b>Conta → Entrar como admin (demo)</b> e aprova o pedido.<br>4. Volta a Os meus pedidos e abre o recibo.<br>5. No admin, muda um método de pagamento e vê a mudança.</p></div><div class="btn bl" style="margin-top:14px" onclick="G.closeM()">Começar</div>`)}
 })();

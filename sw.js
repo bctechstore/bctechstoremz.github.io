@@ -1,7 +1,7 @@
 /* BC TECH DICAS · service worker simples
    Guarda o site no telemóvel para abrir mais rápido e funcionar com a rede fraca.
    Para forçar uma atualização, muda o número da versão abaixo. */
-const V = 'bctd-v1';
+const V = 'bctd-v2';
 const BASE = ['./', 'index.html', 'produtos.js', 'logos.js', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {
