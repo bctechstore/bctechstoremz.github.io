@@ -1702,7 +1702,7 @@ const fromDB=r=>{const o={id:r.id,cat:r.categoria,n:r.nome,e:r.emoji||'',d:r.des
  o._x=(r.extra&&typeof r.extra==='object')?r.extra:{};if(o.logo&&!o.img&&LOGOS[o.logo])o.img=LOGOS[o.logo];
  return o};
 let SYN=null,synT=null;
-const synSnap=()=>({taxas:{USD:S.rates.USD,USDT:S.rates.USDT,AOA:S.rates.AOA},contactos:S.contacts,oferta_relampago:{ativa:!!S.flash.on,titulo:S.flash.t||'',texto:S.flash.x||'',fim:S.flash.end||null,produto_id:S.flash.pid||null}});
+const synSnap=()=>({taxas:{USD:S.rates.USD,USDT:S.rates.USDT,AOA:S.rates.AOA},contactos:S.contacts,oferta_relampago:{ativa:!!S.flash.on,titulo:S.flash.t||'',texto:S.flash.x||'',fim:S.flash.end||null,produto_id:S.flash.pid||null},categorias:{off:Object.keys(S.cats||{}).filter(k=>S.cats[k]===false),msg:S.catMsg||{}},manutencao:{ativa:!!mnt().on,titulo:mnt().t||'',mensagem:mnt().m||'',volta:mnt().back||''}});
 function dbSyncSoon(){if(!SB.on||!S.admin||SYN===null)return;clearTimeout(synT);synT=setTimeout(dbSync,700)}
 async function dbSync(){const now=synSnap();for(const k of Object.keys(now)){const j=JSON.stringify(now[k]);if(SYN[k]===j)continue;
  const r=await sbReq('POST','definicoes?on_conflict=chave',{chave:k,valor:now[k]},'resolution=merge-duplicates,return=minimal');
@@ -1710,19 +1710,24 @@ async function dbSync(){const now=synSnap();for(const k of Object.keys(now)){con
  if(MSN)for(const m of S.methods){const j=JSON.stringify([m.on,m.reg,m.data]);if(MSN[m.id]===j)continue;
   const r=await sbReq('PATCH','metodos_pagamento?id=eq.'+encodeURIComponent(m.id),{ativo:!!m.on,regiao:m.reg,dados:m.data},'return=representation');
   if(r.ok&&Array.isArray(r.j)&&r.j.length===1)MSN[m.id]=j;else toast('Não foi possível guardar o método de pagamento. Entra outra vez no admin.')}}
+const CFG0=()=>({on:false,t:'Estamos a melhorar o site',m:'Voltamos já. Se precisas de ajuda agora, fala connosco.',back:''});
+function applyCfg(df){const a=(df||[]).find(d=>d.chave==='categorias'),m=(df||[]).find(d=>d.chave==='manutencao');
+ if(a){const v=a.valor||{},c={};(v.off||[]).forEach(k=>c[k]=false);S.cats=c;S.catMsg=v.msg||{}}else{S.cats={};S.catMsg={}}
+ if(m){const v=m.valor||{};S.mn={on:!!v.ativa,t:v.titulo||CFG0().t,m:v.mensagem||CFG0().m,back:v.volta||''}}else S.mn=CFG0()}
+async function loadCfg(){if(!SB.on||S.admin)return;try{const df=await sbGet('definicoes?select=chave,valor&chave=in.(categorias,manutencao)');if(!Array.isArray(df))return;const b=JSON.stringify([S.cats,S.catMsg,S.mn]);applyCfg(df);if(JSON.stringify([S.cats,S.catMsg,S.mn])!==b){save();if(!typing())render()}}catch(e){}}
 async function dbLoad(){
  if(!SB.on)return;
  try{
   const [pr,df,me]=await Promise.all([sbGet('produtos?select=*&order=ordem'),sbGet('definicoes?select=chave,valor'),sbGet('metodos_pagamento?select=*&order=ordem').catch(()=>null)]);
   if(Array.isArray(me)&&me.length)S.methods=me.map(fromMeth);
-  const before=JSON.stringify([S.products,S.rates,S.contacts,S.flash]);
+  const before=JSON.stringify([S.products,S.rates,S.contacts,S.flash,S.cats,S.catMsg,S.mn]);applyCfg(df);
   if(Array.isArray(pr)&&pr.length)S.products=pr.map(fromDB);
   (df||[]).forEach(d=>{const v=d.valor||{};
    if(d.chave==='taxas'){['USD','USDT','AOA'].forEach(k=>{if(v[k]>0)S.rates[k]=+v[k]})}
    else if(d.chave==='contactos'){Object.keys(v).forEach(k=>{if(typeof v[k]==='string')S.contacts[k]=v[k]})}
    else if(d.chave==='oferta_relampago'){S.flash={on:!!v.ativa,ex:false,t:v.titulo||'',x:v.texto||'',end:v.fim||'',pid:v.produto_id||'',e:(S.flash&&S.flash.e)||'🎁'}}});
   SYN={};const sn=synSnap();Object.keys(sn).forEach(k=>SYN[k]=JSON.stringify(sn[k]));MSN={};S.methods.forEach(x=>MSN[x.id]=JSON.stringify([x.on,x.reg,x.data]));syncOrders();
-  if(JSON.stringify([S.products,S.rates,S.contacts,S.flash])!==before){save();render()}
+  if(JSON.stringify([S.products,S.rates,S.contacts,S.flash,S.cats,S.catMsg,S.mn])!==before){save();render()}
  }catch(e){console.warn('Base de dados indisponível; a usar os dados guardados no site.')}
 }
 /* --- admin a sério --- */
@@ -1790,7 +1795,7 @@ async function admPatch(o,patch,logMsg,okMsg){const body=Object.assign({},patch)
   if(!r.ok||!Array.isArray(r.j)||r.j.length!==1){toast('Não foi possível guardar. Entra outra vez no admin.');return}
   const n=fromOrder(r.j[0]),k=AO.findIndex(x=>x.rid===o.rid);if(k>=0)AO[k]=n;toast(okMsg);render()}
  catch(e){toast('Sem ligação à internet. Tenta outra vez.')}}
-if(SB.on){loadTop();setInterval(()=>{if(document.hidden)return;if(S.admin)loadAO();syncOrders();loadTop()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S.admin)loadAO();syncOrders()}})}
+if(SB.on){loadTop();setInterval(()=>{if(document.hidden)return;if(S.admin)loadAO();syncOrders();loadTop();loadCfg()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S.admin)loadAO();syncOrders();loadCfg()}})}
 
 /* ===== NOTIFICAÇÃO DO SITE (push) para o dono ===== */
 const VAPID_PUB='BM0Ep-Lt2FyrFvGfzCkJgyMYrUIDaMa-3cFW0aCd-RtH72YC-yPSz2s-YnfdhTyX49aFECpV9Mb0VRgevyqtCOU';
