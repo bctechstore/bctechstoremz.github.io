@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#16a36a">
+<title>Acesso · BC TECH DICAS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(160deg,#F4F9F6,#DDEEE6 60%,#CFE7DC);color:#0E1A14;min-height:100vh;display:flex;justify-content:center;padding:18px 14px;font-size:15px;line-height:1.4}
+.w{width:100%;max-width:420px}
+h1{font-size:20px;margin:10px 0 2px}
+.sub{color:#4B5B53;font-size:13px;margin-bottom:14px}
+.card{background:rgba(255,255,255,.82);border:1.5px solid rgba(255,255,255,.9);border-radius:20px;padding:16px;box-shadow:0 10px 24px rgba(10,80,50,.12)}
+.seg{display:flex;gap:6px;background:#E3F0E9;border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:11px;font-weight:700;font-size:14px;color:#4B5B53;cursor:pointer}
+.seg button.on{background:#fff;color:#0A7A4B;box-shadow:0 2px 6px rgba(10,80,50,.15)}
+label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 5px}
+.in{display:flex;align-items:center;background:#fff;border:1.5px solid #CFE7DC;border-radius:13px}
+.in input{flex:1;border:0;outline:0;background:transparent;padding:13px;font-size:15px;min-width:0}
+.in:focus-within{border-color:#27C57F}
+.eye{border:0;background:transparent;padding:0 13px;font-size:12px;font-weight:700;color:#0A7A4B;cursor:pointer}
+.btn{width:100%;margin-top:16px;border:0;border-radius:14px;padding:14px;font-size:15px;font-weight:800;color:#fff;background:linear-gradient(180deg,#27C57F,#0A7A4B);cursor:pointer}
+.btn:disabled{opacity:.55}
+.btn.sec{background:#fff;color:#0A7A4B;border:1.5px solid #CFE7DC}
+.rules{list-style:none;margin-top:8px;font-size:12.5px;color:#6A7A72}
+.rules li::before{content:"○ ";}
+.rules li.ok{color:#0A7A4B}.rules li.ok::before{content:"✓ ";}
+.msg{margin-top:12px;font-size:13.5px;padding:11px 12px;border-radius:12px;display:none}
+.msg.err{display:block;background:#FDECEC;color:#B42318}
+.msg.okk{display:block;background:#E6F6EE;color:#0A7A4B}
+.st{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #E3F0E9;font-size:14px}
+.st b{color:#0A7A4B}
+.hide{display:none}
+</style></head><body><div class="w">
+<h1>BC TECH DICAS</h1><div class="sub">Acesso do dono · página de teste</div>
+<div class="card">
+ <div id="vOut">
+  <div class="seg"><button id="tCriar" class="on" type="button">Criar conta</button><button id="tEntrar" type="button">Entrar</button></div>
+  <form id="f" autocomplete="on">
+   <label for="em">Email</label>
+   <div class="in"><input id="em" type="email" inputmode="email" autocomplete="email" required></div>
+   <label for="pw">Palavra-passe</label>
+   <div class="in"><input id="pw" type="password" autocomplete="new-password" required><button class="eye" id="eye" type="button">Ver</button></div>
+   <ul class="rules" id="rules"><li data-r="len">Pelo menos 8 caracteres</li><li data-r="up">Uma letra maiúscula</li><li data-r="lo">Uma letra minúscula</li><li data-r="sy">Um símbolo (ex.: ! # @ $)</li></ul>
+   <button class="btn" id="go" type="submit">Criar conta</button>
+  </form>
+ </div>
+ <div id="vIn" class="hide">
+  <div class="st"><span>Sessão iniciada</span><b id="sEm"></b></div>
+  <div class="st"><span>Administrador</span><b id="sAd">…</b></div>
+  <button class="btn sec" id="out" type="button">Sair</button>
+ </div>
+ <div class="msg" id="msg"></div>
+</div></div>
+<script>
+const URL_='https://wsdhgsobhvrsuccwhquw.supabase.co',KEY='sb_publishable_auN5W-UCLcH70JVdYb1LNg_Oolaosu0',SK='bctd_sess';
+const $=id=>document.getElementById(id);let modo='criar';
+function msg(t,k){const m=$('msg');m.textContent=t||'';m.className='msg'+(t?(k==='ok'?' okk':' err'):'')}
+function saveS(s){try{localStorage.setItem(SK,JSON.stringify(s))}catch(e){}}
+function loadS(){try{return JSON.parse(localStorage.getItem(SK)||'null')}catch(e){return null}}
+function clrS(){try{localStorage.removeItem(SK)}catch(e){}}
+async function api(path,opt,tok){
+ const h={apikey:KEY,'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;
+ const r=await fetch(URL_+path,Object.assign({headers:h},opt||{}));let j=null;try{j=await r.json()}catch(e){}
+ return {ok:r.ok,status:r.status,j};
+}
+function rules(p){return{len:p.length>=8,up:/[A-Z]/.test(p),lo:/[a-z]/.test(p),sy:/[^A-Za-z0-9]/.test(p)}}
+function pwOk(p){const r=rules(p);return r.len&&r.up&&r.lo&&r.sy}
+function showR(){const r=rules($('pw').value);document.querySelectorAll('#rules li').forEach(li=>li.classList.toggle('ok',!!r[li.dataset.r]))}
+function setModo(m){modo=m;$('tCriar').classList.toggle('on',m==='criar');$('tEntrar').classList.toggle('on',m==='entrar');
+ $('go').textContent=m==='criar'?'Criar conta':'Entrar';$('rules').style.display=m==='criar'?'':'none';
+ $('pw').autocomplete=m==='criar'?'new-password':'current-password';msg('')}
+function erro(j,st){const t=((j&&(j.msg||j.error_description||j.message||j.error))||'').toString().toLowerCase();
+ if(t.includes('already')||t.includes('registered'))return'Este email já tem conta. Toca em "Entrar".';
+ if(t.includes('not confirmed'))return'O email ainda não foi confirmado. Avisa o Claude no chat.';
+ if(t.includes('invalid login')||t.includes('invalid credentials'))return'Email ou palavra-passe errados.';
+ if(t.includes('rate')||st===429)return'Muitas tentativas seguidas. Espera uns minutos e tenta outra vez.';
+ if(t.includes('password'))return'A palavra-passe não é aceite. Usa 8 ou mais caracteres, com maiúscula, minúscula e símbolo.';
+ if(t.includes('email'))return'Este email não é válido.';
+ return'Não deu certo. Tenta outra vez daqui a pouco.'}
+async function mostrar(s){
+ $('vOut').classList.add('hide');$('vIn').classList.remove('hide');$('sEm').textContent=(s.user&&s.user.email)||'';$('sAd').textContent='…';
+ const r=await api('/rest/v1/admins?select=user_id',{},s.access_token);
+ $('sAd').textContent=r.ok?((Array.isArray(r.j)&&r.j.length)?'Sim':'Não'):'—';
+}
+async function sessaoGuardada(){
+ let s=loadS();if(!s||!s.access_token)return;
+ let u=await api('/auth/v1/user',{},s.access_token);
+ if(!u.ok&&s.refresh_token){
+  const rf=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh_token})});
+  if(rf.ok&&rf.j&&rf.j.access_token){s=rf.j;saveS(s);u={ok:true}}
+ }
+ if(u.ok)mostrar(s);else clrS();
+}
+$('tCriar').onclick=()=>setModo('criar');$('tEntrar').onclick=()=>setModo('entrar');
+$('pw').addEventListener('input',showR);
+$('eye').onclick=()=>{const p=$('pw');const v=p.type==='password';p.type=v?'text':'password';$('eye').textContent=v?'Ocultar':'Ver'};
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();msg('');const em=$('em').value.trim(),pw=$('pw').value;
+ if(modo==='criar'&&!pwOk(pw)){msg('A palavra-passe precisa de 8 caracteres, maiúscula, minúscula e símbolo.');return}
+ $('go').disabled=true;
+ try{
+  if(modo==='criar'){
+   const r=await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email:em,password:pw})});
+   if(!r.ok){msg(erro(r.j,r.status));return}
+   if(r.j&&r.j.access_token){saveS(r.j);mostrar(r.j);return}
+   msg('Conta criada. Volta ao chat e escreve "criei" para eu a ativar.','ok');
+  }else{
+   const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:em,password:pw})});
+   if(!r.ok||!r.j||!r.j.access_token){msg(erro(r.j,r.status));return}
+   saveS(r.j);mostrar(r.j);
+  }
+ }catch(x){msg('Sem ligação à internet. Tenta outra vez.')}
+ finally{$('go').disabled=false}
+});
+$('out').onclick=async()=>{const s=loadS();try{if(s)await api('/auth/v1/logout',{method:'POST'},s.access_token)}catch(e){}clrS();
+ $('vIn').classList.add('hide');$('vOut').classList.remove('hide');$('pw').value='';showR();setModo('entrar')};
+setModo('criar');showR();sessaoGuardada();
+</script></body></html>
