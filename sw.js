@@ -1,7 +1,7 @@
 /* BC TECH DICAS · service worker simples
    Guarda o site no telemóvel para abrir mais rápido e funcionar com a rede fraca.
    Para forçar uma atualização, muda o número da versão abaixo. */
-const V = 'bctd-v5';
+const V = 'bctd-v6';
 const BASE = ['./', 'index.html', 'produtos.js', 'logos.js', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -23,6 +23,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  if (new URL(r.url).pathname === '/versao.json') return; // verificação de versão: sempre da rede
   if (r.mode === 'navigate') {
     // páginas: tenta a rede primeiro; sem rede, mostra a última versão guardada
     e.respondWith(
